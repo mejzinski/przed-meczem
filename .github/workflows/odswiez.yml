@@ -16,9 +16,6 @@ jobs:
   odswiez:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment:
-      name: github-pages
-      url: ${{ steps.strona.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,5 +41,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _strona
+  strona:
+    needs: odswiez
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.strona.outputs.page_url }}
+    steps:
       - id: strona
         uses: actions/deploy-pages@v4
