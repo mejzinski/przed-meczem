@@ -39,13 +39,13 @@ header h1{font-size:32px;padding:18px 0 2px}
 .bar div{display:grid;place-items:center;min-width:34px}
 .pod{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:6px}
 .neu{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px}.neu input,.tax input{width:22px;height:22px;accent-color:var(--card)}
-#ter{display:flex;gap:8px;padding:14px 0 18px}#ter button{flex:none;background:#ffffff1f;border:0;border-radius:6px;color:#fff;text-align:left;padding:7px 12px;font-size:15px;line-height:1.3}#ter small{color:#d5ebdf;display:block}
+#roz{display:flex;gap:4px;padding-top:6px}#roz button{flex:none;border:0;background:none;color:#d5ebdf;padding:0 10px;border-bottom:3px solid transparent}#roz .on{color:#fff;font-weight:600;border-color:var(--card)}#ter{display:flex;gap:8px;padding:12px 0 18px}#ter button{flex:none;background:#ffffff1f;border:0;border-radius:6px;color:#fff;text-align:left;padding:7px 12px;font-size:15px;line-height:1.3}#ter small{color:#d5ebdf;display:block}
 </style>
 <header><div class="w"><h1>Przed meczem</h1><p id="stan">Wczytuję dane…</p>
 <div class="pick"><div class="f"><label for="ia">Gospodarz</label><input id="ia" autocomplete="off" placeholder="np. PSG"><div class="lista" id="la" hidden></div></div><button id="swap" aria-label="Zamień drużyny">⇄</button><div class="f"><label for="ib">Gość</label><input id="ib" autocomplete="off" placeholder="np. Barcelona"><div class="lista" id="lb" hidden></div></div></div>
 <label class="neu"><input type="checkbox" id="neu"> Mecz na neutralnym boisku</label>
 <div class="pole" id="pole"></div>
-<div class="scroll" id="ter"></div></div></header>
+<div class="scroll" id="roz" role="group" aria-label="Rozgrywki"></div><div class="scroll" id="ter"></div></div></header>
 <main class="w">
 <style>#skrot{font-size:20px;line-height:1.4;margin:0;max-width:62ch}#uwaga:not(:empty){margin:12px 0 0;padding:10px 12px;background:var(--card);color:#1b1700;border-radius:6px}</style>
 <section style="border:0"><h2>W skrócie</h2><p id="skrot"></p><p id="uwaga"></p></section>
@@ -73,7 +73,7 @@ header h1{font-size:32px;padding:18px 0 2px}
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),nr=s=>s.toLowerCase().replace(/ł/g,'l').replace(/ø/g,'o').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const pc=x=>Math.round(x*100)+'%',l1=(x,n=1)=>x.toFixed(n).replace('.',','),dt=s=>s.split('-').reverse().join('.')
-let D,S={a:'PSG',b:'FC Barcelona',neu:false,n:10,tax:false,k:{}}
+let D,S={a:'PSG',b:'FC Barcelona',neu:false,n:10,tax:false,k:{},r:''}
 try{Object.assign(S,JSON.parse(localStorage.getItem('przedmeczem')||'{}'))}catch{}
 const zap=()=>{try{localStorage.setItem('przedmeczem',JSON.stringify(S))}catch{}}
 const T=n=>D.t.find(x=>x.n===n)
@@ -118,8 +118,12 @@ I.onfocus=()=>{I.value='';pok()};I.oninput=pok;I.onblur=()=>{L.hidden=true;I.val
 L.onmousedown=e=>e.preventDefault();L.onclick=e=>{const b=e.target.closest('button');if(b)wez(b.dataset.t)}
 I.onkeydown=e=>{const B=[...L.querySelectorAll('button')];if(e.key==='Enter'&&B[on]){e.preventDefault();wez(B[on].dataset.t)}else if(e.key==='Escape')I.blur();else if(/^Arrow(Up|Down)$/.test(e.key)&&B.length){e.preventDefault();B[on].className='';on=(on+(e.key==='ArrowDown'?1:-1)+B.length)%B.length;B[on].className='on';B[on].scrollIntoView({block:'nearest'})}}}
 $('ter').onclick=e=>{const b=e.target.closest('button');if(b){S.a=b.dataset.a;S.b=b.dataset.b;S.neu=false;zap();rys()}}
+const RZ={'':'Wszystkie',cl:'Liga Mistrzów','en.1':'Anglia','es.1':'Hiszpania','it.1':'Włochy','de.1':'Niemcy'}
+function term(){const z=new Date(),dz=[z.getFullYear(),String(z.getMonth()+1).padStart(2,'0'),String(z.getDate()).padStart(2,'0')].join('-'),w=D.ter.filter(x=>x[0]>=dz&&(!S.r||x[3]===S.r)).slice(0,40)
+$('roz').innerHTML=Object.entries(RZ).map(([k,n])=>`<button data-r="${k}" aria-pressed="${k===S.r}" class="${k===S.r?'on':''}">${n}</button>`).join('')
+$('ter').innerHTML=w.map(x=>`<button data-a="${E(x[1])}" data-b="${E(x[2])}"><small>${dt(x[0]).slice(0,5)}${x[4]?', '+E(x[4]):''}${S.r?'':', '+E(RZ[x[3]])}</small>${E(x[1])} – ${E(x[2])}</button>`).join('')||'<p>Brak meczów w najbliższych tygodniach.</p>';$('ter').scrollLeft=0}
+$('roz').onclick=e=>{const b=e.target.closest('button');if(b){S.r=b.dataset.r;zap();term()}}
 fetch('dane.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;if(!T(S.a))S.a='PSG';if(!T(S.b))S.b='FC Barcelona'
 $('stan').textContent=`Wyniki lig do ${dt(d.do.liga)}, Ligi Mistrzów do ${dt(d.do.lm)}, reprezentacji do ${dt(d.do.rep)}.`
-const z=new Date(),dz=[z.getFullYear(),String(z.getMonth()+1).padStart(2,'0'),String(z.getDate()).padStart(2,'0')].join('-')
-$('ter').innerHTML=d.ter.filter(x=>x[0]>=dz).slice(0,40).map(x=>`<button data-a="${E(x[1])}" data-b="${E(x[2])}"><small>${dt(x[0]).slice(0,5)}, ${E({'en.1':'Anglia','es.1':'Hiszpania','it.1':'Włochy','de.1':'Niemcy',cl:'Liga Mistrzów'}[x[3]])}${x[4]?', '+E(x[4]):''}</small>${E(x[1])} – ${E(x[2])}</button>`).join('');rys()}).catch(()=>{$('stan').textContent='Nie udało się wczytać danych. Odśwież stronę.'})
+term();rys()}).catch(()=>{$('stan').textContent='Nie udało się wczytać danych. Odśwież stronę.'})
 }</script></body></html>
