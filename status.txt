@@ -1,4 +1,4 @@
-Odświeżono: 2027-01-01 20:17
+Odświeżono: 2027-01-01 20:20
 Drużyn: 198, meczów w terminarzu: 317, z kursami: 30
 Premier League: wyniki do 2026-12-30
 La Liga: wyniki do 2026-12-21
@@ -14,6 +14,3 @@ football-data.org FL1: ok
 football-data.org PPL: ok
 football-data.org DED: ok
 football-data.org CL: ok
-nieznana nazwa: cl: LASK Linz
-nieznana nazwa: cl: PAE AEK
-nieznana nazwa: pt.1: Vitória SC
